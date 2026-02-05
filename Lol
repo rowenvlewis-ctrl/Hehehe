@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kinetic Molecular Theory of Gases - Interactive Slides</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            background: #0f172a;
+        }
+        h1, h2, h3 {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+        }
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: all;
+        }
+        .slide.prev {
+            transform: translateX(-100%);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        .nav-btn {
+            transition: all 0.3s ease;
+        }
+        .nav-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(96, 165, 250, 0.5);
+        }
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(96, 165, 250, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(167, 139, 250, 0.8); }
+        }
+        .glow-effect {
+            animation: pulse-glow 3s ease-in-out infinite;
+        }
+        .molecule-container {
+            perspective: 1000px;
+        }
+        .molecule {
+            transform-style: preserve-3d;
+            animation: rotate 20s linear infinite;
+        }
+        @keyframes rotate {
+            from { transform: rotateY(0deg) rotateX(10deg); }
+            to { transform: rotateY(360deg) rotateX(10deg); }
+        }
+        .atom {
+            position: absolute;
+            border-radius: 50%;
+            box-shadow: inset -5px -5px 10px rgba(0,0,0,0.3);
+        }
+        .bond {
+            position: absolute;
+            background: linear-gradient(90deg, #60a5fa, #a78bfa);
+            transform-origin: left center;
+        }
+    </style>
+</head>
+<body class="text-white">
+
+    <!-- Background Canvas for Particles -->
+    <canvas id="bgCanvas" class="fixed inset-0 z-0"></canvas>
+
+    <!-- Progress Bar -->
+    <div class="fixed top-0 left-0 w-full h-1 bg-slate-800 z-50">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 progress-bar" style="width: 0%"></div>
+    </div>
+
+    <!-- Slide Counter -->
+    <div class="fixed top-6 right-6 z-50 glass-panel px-4 py-2 rounded-full text-sm font-mono">
+        <span id="currentSlide">1</span> / <span id="totalSlides">8</span>
+    </div>
+
+    <!-- Navigation -->
+    <div class="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-50 flex gap-4">
+        <button onclick="prevSlide()" class="nav-btn glass-panel w-12 h-12 rounded-full flex items-center justify-center text-white hover:bg-white/10">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+        </button>
+        <button onclick="nextSlide()" class="nav-btn glass-panel w-12 h-12 rounded-full flex items-center justify-center text-white hover:bg-white/10">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </button>
+    </div>
+
+    <!-- Keyboard hint -->
+    <div class="fixed bottom-8 right-8 z-40 text-xs text-slate-400 glass-panel px-3 py-1 rounded-lg">
+        Use ← → keys
+    </div>
+
+    <!-- SLIDE 1: Title -->
+    <div class="slide active flex items-center justify-center" id="slide1">
+        <div class="text-center z-10 max-w-4xl px-6">
+            <div class="mb-6 inline-block">
+                <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-blue-400 to-purple-600 glow-effect flex items-center justify-center mb-6">
+                    <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                </div>
+            </div>
+            <h1 class="text-6xl md:text-8xl font-bold mb-6 gradient-text leading-tight">
+                Kinetic Molecular<br>Theory of Gases
+            </h1>
+            <p class="text-xl md:text-2xl text-slate-300 mb-8 font-light">
+                Understanding the invisible dance of gas particles
+            </p>
+            <button onclick="nextSlide()" class="px-8 py-3 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full font-semibold hover:shadow-lg hover:shadow-blue-500/50 transition-all transform hover:scale-105">
+                Begin Journey →
+            </button>
+        </div>
+    </div>
+
+    <!-- SLIDE 2: What is a Gas? -->
+    <div class="slide flex items-center justify-center" id="slide2">
+        <div class="max-w-6xl w-full px-6 grid md:grid-cols-2 gap-12 items-center z-10">
+            <div>
+                <h2 class="text-5xl font-bold mb-6 gradient-text">What is a Gas?</h2>
+                <div class="space-y-4 text-lg text-slate-300">
+                    <p class="leading-relaxed">
+                        Gases are one of the four fundamental states of matter. Unlike solids or liquids, gases have <span class="text-blue-400 font-semibold">no fixed shape or volume</span>.
+                    </p>
+                    <div class="glass-panel p-6 rounded-2xl mt-6">
+                        <h3 class="text-xl font-semibold mb-3 text-white">Key Characteristics:</h3>
+                        <ul class="space-y-2">
+                            <li class="flex items-center gap-3">
+                                <span class="w-2 h-2 bg-blue-400 rounded-full"></span>
+                                Expand to fill any container
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span class="w-2 h-2 bg-purple-400 rounded-full"></span>
+                                Highly compressible
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span class="w-2 h-2 bg-pink-400 rounded-full"></span>
+                                Low density compared to solids/liquids
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span class="w-2 h-2 bg-blue-400 rounded-full"></span>
+                                Particles move freely and rapidly
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="relative h-96">
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="relative w-64 h-64 border-2 border-blue-400/30 rounded-3xl floating">
+                        <div class="absolute inset-0 bg-blue-500/5 rounded-3xl"></div>
+                        <!-- Animated particles inside container -->
+                        <div id="containerParticles" class="absolute inset-4"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 3: The Five Postulates -->
+    <div class="slide flex items-center justify-center" id="slide3">
+        <div class="max-w-6xl w-full px-6 z-10">
+            <h2 class="text-5xl font-bold mb-12 text-center gradient-text">The Five Postulates</h2>
+            <div class="grid md:grid-cols-5 gap-4">
+                <div class="glass-panel p-6 rounded-2xl hover:bg-white/5 transition-all cursor-pointer group">
+                    <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <span class="text-2xl font-bold text-blue-400">1</span>
+                    </div>
+                    <h3 class="font-semibold mb-2 text-white">Particle Nature</h3>
+                    <p class="text-sm text-slate-400">Gases consist of tiny particles (atoms or molecules) far apart relative to their size</p>
+                </div>
+                <div class="glass-panel p-6 rounded-2xl hover:bg-white/5 transition-all cursor-pointer group">
+                    <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <span class="text-2xl font-bold text-purple-400">2</span>
+                    </div>
+                    <h3 class="font-semibold mb-2 text-white">Negligible Volume</h3>
+                    <p class="text-sm text-slate-400">Particle volume is negligible compared to the container volume</p>
+                </div>
+                <div class="glass-panel p-6 rounded-2xl hover:bg-white/5 transition-all cursor-pointer group">
+                    <div class="w-12 h-12 rounded-full bg-pink-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <span class="text-2xl font-bold text-pink-400">3</span>
+                    </div>
+                    <h3 class="font-semibold mb-2 text-white">Constant Motion</h3>
+                    <p class="text-sm text-slate-400">Particles are in constant, random, straight-line motion</p>
+                </div>
+                <div class="glass-panel p-6 rounded-2xl hover:bg-white/5 transition-all cursor-pointer group">
+                    <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <span class="text-2xl font-bold text-blue-400">4</span>
+                    </div>
+                    <h3 class="font-semibold mb-2 text-white">No Forces</h3>
+                    <p class="text-sm text-slate-400">No attractive or repulsive forces between particles</p>
+                </div>
+                <div class="glass-panel p-6 rounded-2xl hover:bg-white/5 transition-all cursor-pointer group">
+                    <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <span class="text-2xl font-bold text-purple-400">5</span>
+                    </div>
+                    <h3 class="font-semibold mb-2 text-white">Elastic Collisions</h3>
+                    <p class="text-sm text-slate-400">Collisions are perfectly elastic (kinetic energy conserved)</p>
+                </div>
+            </div>
+            <div class="mt-12 text-center">
+                <p class="text-slate-400 italic">These postulates explain all macroscopic gas behaviors!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 4: Particle Motion Simulation -->
+    <div class="slide flex flex-col items-center justify-center" id="slide4">
+        <div class="max-w-6xl w-full px-6 z-10">
+            <h2 class="text-4xl font-bold mb-4 text-center gradient-text">Particle Motion in Action</h2>
+            <p class="text-center text-slate-400 mb-8">Observe how gas particles move randomly and collide</p>
+            
+            <div class="flex flex-col md:flex-row gap-8 items-center justify-center">
+                <div class="glass-panel p-2 rounded-2xl">
+                    <canvas id="motionCanvas" width="600" height="400" class="rounded-xl bg-slate-900/50"></canvas>
+                </div>
+                
+                <div class="space-y-4 w-full md:w-64">
+                    <div class="glass-panel p-4 rounded-xl">
+                        <label class="block text-sm font-semibold mb-2">Temperature (Speed)</label>
+                        <input type="range" id="tempSlider" min="1" max="10" value="3" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-400">
+                        <div class="flex justify-between text-xs text-slate-400 mt-1">
+                            <span>Cold</span>
+                            <span>Hot</span>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-panel p-4 rounded-xl">
+                        <label class="block text-sm font-semibold mb-2">Particle Count</label>
+                        <input type="range" id="countSlider" min="10" max="100" value="30" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-purple-400">
+                    </div>
+                    
+                    <div class="glass-panel p-4 rounded-xl text-sm">
+                        <div class="flex justify-between mb-2">
+                            <span class="text-slate-400">Avg Speed:</span>
+                            <span id="avgSpeed" class="text-blue-400 font-mono">0 m/s</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Collisions:</span>
+                            <span id="collisionCount" class="text-purple-400 font-mono">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 5: Pressure Explanation -->
+    <div class="slide flex items-center justify-center" id="slide5">
+        <div class="max-w-6xl w-full px-6 grid md:grid-cols-2 gap-12 items-center z-10">
+            <div class="order-2 md:order-1 relative h-96">
+                <canvas id="pressureCanvas" width="400" height="400" class="rounded-2xl glass-panel"></canvas>
+                <div class="absolute bottom-4 left-4 right-4 glass-panel p-3 rounded-lg text-center text-sm">
+                    Particles colliding with walls create pressure
+                </div>
+            </div>
+            <div class="order-1 md:order-2">
+                <h2 class="text-5xl font-bold mb-6 gradient-text">What is Pressure?</h2>
+                <div class="space-y-6 text-lg text-slate-300">
+                    <p>
+                        Pressure is the <span class="text-blue-400 font-semibold">force per unit area</span> exerted by gas particles colliding with the walls of their container.
+                    </p>
+                    <div class="glass-panel p-6 rounded-2xl border-l-4 border-blue-400">
+                        <p class="font-mono text-xl mb-2">P = F / A</p>
+                        <p class="text-sm text-slate-400">Pressure equals Force divided by Area</p>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-start gap-3">
+                            <div class="w-6 h-6 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0 mt-1">
+                                <span class="text-blue-400 text-xs">↑</span>
+                            </div>
+                            <p class="text-sm">More particles = More collisions = Higher pressure</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="w-6 h-6 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0 mt-1">
+                                <span class="text-purple-400 text-xs">→</span>
+                            </div>
+                            <p class="text-sm">Faster particles = Harder collisions = Higher pressure</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 6: Temperature and Kinetic Energy -->
+    <div class="slide flex items-center justify-center" id="slide6">
+        <div class="max-w-6xl w-full px-6 z-10">
+            <h2 class="text-5xl font-bold mb-12 text-center gradient-text">Temperature & Kinetic Energy</h2>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="glass-panel p-8 rounded-2xl text-center transform hover:scale-105 transition-all">
+                    <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-blue-500/20 flex items-center justify-center">
+                        <span class="text-3xl">❄️</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-blue-400">Low Temperature</h3>
+                    <p class="text-slate-400 mb-4">Particles move slowly</p>
+                    <div class="text-3xl font-mono text-white">Low KE</div>
+                    <div class="mt-4 h-2 bg-slate-700 rounded-full overflow-hidden">
+                        <div class="h-full bg-blue-400 w-1/3"></div>
+                    </div>
+                </div>
+                
+                <div class="glass-panel p-8 rounded-2xl text-center transform hover:scale-105 transition-all border-2 border-purple-500/50">
+                    <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-purple-500/20 flex items-center justify-center glow-effect">
+                        <span class="text-3xl">🌡️</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-purple-400">Direct Relationship</h3>
+                    <p class="text-slate-400 mb-4">Temperature ∝ Average KE</p>
+                    <div class="text-lg font-mono text-white bg-slate-800/50 p-2 rounded">
+                        T ∝ KE<sub>avg</sub>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">Kelvin temperature scale</p>
+                </div>
+                
+                <div class="glass-panel p-8 rounded-2xl text-center transform hover:scale-105 transition-all">
+                    <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-pink-500/20 flex items-center justify-center">
+                        <span class="text-3xl">🔥</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-pink-400">High Temperature</h3>
+                    <p class="text-slate-400 mb-4">Particles move rapidly</p>
+                    <div class="text-3xl font-mono text-white">High KE</div>
+                    <div class="mt-4 h-2 bg-slate-700 rounded-full overflow-hidden">
+                        <div class="h-full bg-pink-400 w-full"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12 glass-panel p-6 rounded-2xl max-w-3xl mx-auto">
+                <p class="text-center text-lg">
+                    <span class="text-blue-400 font-semibold">Absolute Zero (0 K):</span> 
+                    Theoretical temperature where all particle motion stops
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 7: Real Gas vs Ideal Gas -->
+    <div class="slide flex items-center justify-center" id="slide7">
+        <div class="max-w-6xl w-full px-6 z-10">
+            <h2 class="text-5xl font-bold mb-12 text-center gradient-text">Ideal vs Real Gases</h2>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="glass-panel p-8 rounded-2xl border-2 border-blue-400/30">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-12 h-12 rounded-full bg-blue-400/20 flex items-center justify-center">
+                            <span class="text-2xl">✨</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-blue-400">Ideal Gas</h3>
+                    </div>
+                    <ul class="space-y-3 text-slate-300">
+                        <li class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            Follows all 5 postulates perfectly
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            Obeys PV = nRT exactly
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            Particles have no volume
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            No intermolecular forces
+                        </li>
+                    </ul>
+                    <div class="mt-6 p-4 bg-blue-400/10 rounded-lg text-sm text-blue-200">
+                        <strong>Best at:</strong> High temperature, low pressure
+                    </div>
+                </div>
+                
+                <div class="glass-panel p-8 rounded-2xl border-2 border-purple-400/30">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-12 h-12 rounded-full bg-purple-400/20 flex items-center justify-center">
+                            <span class="text-2xl">🌍</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-purple-400">Real Gas</h3>
+                    </div>
+                    <ul class="space-y-3 text-slate-300">
+                        <li class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            Particles have finite volume
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            Intermolecular forces exist
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            Collisions not perfectly elastic
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            Deviate from ideal gas law
+                        </li>
+                    </ul>
+                    <div class="mt-6 p-4 bg-purple-400/10 rounded-lg text-sm text-purple-200">
+                        <strong>Significant at:</strong> Low temperature, high pressure
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 8: Summary -->
+    <div class="slide flex items-center justify-center" id="slide8">
+        <div class="max-w-4xl w-full px-6 text-center z-10">
+            <h2 class="text-5xl font-bold mb-8 gradient-text">Key Takeaways</h2>
+            
+            <div class="grid md:grid-cols-2 gap-6 text-left mb-12">
+                <div class="glass-panel p-6 rounded-2xl flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+                        <span class="text-2xl">🎯</span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white mb-1">Kinetic Theory explains</h3>
+                        <p class="text-slate-400 text-sm">Macroscopic gas properties through microscopic particle behavior</p>
+                    </div>
+                </div>
+                
+                <div class="glass-panel p-6 rounded-2xl flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+                        <span class="text-2xl">💥</span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white mb-1">Pressure arises from</h3>
+                        <p class="text-slate-400 text-sm">Countless particle collisions with container walls</p>
+                    </div>
+                </div>
+                
+                <div class="glass-panel p-6 rounded-2xl flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-full bg-pink-500/20 flex items-center justify-center flex-shrink-0">
+                        <span class="text-2xl">🌡️</span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white mb-1">Temperature measures</h3>
+                        <p class="text-slate-400 text-sm">Average kinetic energy of particles</p>
+                    </div>
+                </div>
+                
+                <div class="glass-panel p-6 rounded-2xl flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+                        <span class="text-2xl">⚡</span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white mb-1">Energy conserved</h3>
+                        <p class="text-slate-400 text-sm">In elastic collisions between particles</p>
+                    </div>
+                </div>
+            </div>
+            
+            <button onclick="goToSlide(0)" class="px-8 py-3 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full font-semibold hover:shadow-lg hover:shadow-blue-500/50 transition-all transform hover:scale-105">
+                ↻ Restart Presentation
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Slide Management
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function updateSlides() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev');
+                if (index === currentSlideIndex) {
+                    slide.classList.add('active');
+                } else if (index < currentSlideIndex) {
+                    slide.classList.add('prev');
+                }
+            });
+            
+            document.getElementById('currentSlide').textContent = currentSlideIndex + 1;
+            document.getElementById('progressBar').style.width = ((currentSlideIndex + 1) / totalSlides * 100) + '%';
+            
+            // Start/stop simulations based on active slide
+            if (currentSlideIndex === 3) startMotionSimulation();
+            else stopMotionSimulation();
+            
+            if (currentSlideIndex === 4) startPressureSimulation();
+            else stopPressureSimulation();
+        }
+
+        function nextSlide() {
+            if (currentSlideIndex < totalSlides - 1) {
+                currentSlideIndex++;
+                updateSlides();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlideIndex > 0) {
+                currentSlideIndex--;
+                updateSlides();
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlideIndex = index;
+            updateSlides();
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // Background Particles
+        const bgCanvas = document.getElementById('bgCanvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        let bgParticles = [];
+
+        function resizeBgCanvas() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        }
+        resizeBgCanvas();
+        window.addEventListener('resize', resizeBgCanvas);
+
+        class BgParticle {
+            constructor() {
+                this.reset();
+            }
+            
+            reset() {
+                this.x = Math.random() * bgCanvas.width;
+                this.y = Math.random() * bgCanvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+                this.opacity = Math.random() * 0.5 + 0.1;
+            }
+            
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                
+                if (this.x < 0 || this.x > bgCanvas.width) this.speedX *= -1;
+                if (this.y < 0 || this.y > bgCanvas.height) this.speedY *= -1;
+            }
+            
+            draw() {
+                bgCtx.fillStyle = `rgba(96, 165, 250, ${this.opacity})`;
+                bgCtx.beginPath();
+                bgCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                bgCtx.fill();
+            }
+        }
+
+        for (let i = 0; i < 50; i++) {
+            bgParticles.push(new BgParticle());
+        }
+
+        function animateBg() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            bgParticles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateBg);
+        }
+        animateBg();
+
+        // Motion Simulation (Slide 4)
+        let motionAnimationId;
+        const motionCanvas = document.getElementById('motionCanvas');
+        const motionCtx = motionCanvas.getContext('2d');
+        let particles = [];
+        let collisions = 0;
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.radius = 4;
+                const speed = parseFloat(document.getElementById('tempSlider').value);
+                const angle = Math.random() * Math.PI * 2;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.color = `hsl(${Math.random() * 60 + 200}, 70%, 60%)`;
+            }
+            
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                
+                // Wall collisions
+                if (this.x - this.radius < 0 || this.x + this.radius > motionCanvas.width) {
+                    this.vx *= -1;
+                    collisions++;
+                }
+                if (this.y - this.radius < 0 || this.y + this.radius > motionCanvas.height) {
+                    this.vy *= -1;
+                    collisions++;
+                }
+                
+                // Keep in bounds
+                this.x = Math.max(this.radius, Math.min(motionCanvas.width - this.radius, this.x));
+                this.y = Math.max(this.radius, Math.min(motionCanvas.height - this.radius, this.y));
+            }
+            
+            draw() {
+                motionCtx.fillStyle = this.color;
+                motionCtx.beginPath();
+                motionCtx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                motionCtx.fill();
+                
+                // Glow effect
+                motionCtx.shadowBlur = 10;
+                motionCtx.shadowColor = this.color;
+                motionCtx.fill();
+                motionCtx.shadowBlur = 0;
+            }
+        }
+
+        function initMotionSimulation() {
+            particles = [];
+            const count = parseInt(document.getElementById('countSlider').value);
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(
+                    Math.random() * (motionCanvas.width - 20) + 10,
+                    Math.random() * (motionCanvas.height - 20) + 10
+                ));
+            }
+        }
+
+        function animateMotion() {
+            motionCtx.fillStyle = 'rgba(15, 23, 42, 0.3)';
+            motionCtx.fillRect(0, 0, motionCanvas.width, motionCanvas.height);
+            
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            
+            // Update stats
+            const avgSpeed = particles.reduce((sum, p) => sum + Math.sqrt(p.vx**2 + p.vy**2), 0) / particles.length;
+            document.getElementById('avgSpeed').textContent = avgSpeed.toFixed(1) + ' m/s';
+            document.getElementById('collisionCount').textContent = collisions;
+            
+            motionAnimationId = requestAnimationFrame(animateMotion);
+        }
+
+        function startMotionSimulation() {
+            if (!motionAnimationId) {
+                initMotionSimulation();
+                animateMotion();
+            }
+        }
+
+        function stopMotionSimulation() {
+            if (motionAnimationId) {
+                cancelAnimationFrame(motionAnimationId);
+                motionAnimationId = null;
+            }
+        }
+
+        // Slider events
+        document.getElementById('tempSlider').addEventListener('input', () => {
+            const speed = parseFloat(document.getElementById('tempSlider').value);
+            particles.forEach(p => {
+                const currentSpeed = Math.sqrt(p.vx**2 + p.vy**2);
+                if (currentSpeed > 0) {
+                    p.vx = (p.vx / currentSpeed) * speed;
+                    p.vy = (p.vy / currentSpeed) * speed;
+                }
+            });
+        });
+
+        document.getElementById('countSlider').addEventListener('input', initMotionSimulation);
+
+        // Pressure Simulation (Slide 5)
+        let pressureAnimationId;
+        const pressureCanvas = document.getElementById('pressureCanvas');
+        const pressureCtx = pressureCanvas.getContext('2d');
+        let pressureParticles = [];
+
+        class PressureParticle {
+            constructor() {
+                this.reset();
+            }
+            
+            reset() {
+                this.x = Math.random() * pressureCanvas.width;
+                this.y = Math.random() * pressureCanvas.height;
+                this.vx = (Math.random() - 0.5) * 4;
+                this.vy = (Math.random() - 0.5) * 4;
+                this.radius = 5;
+            }
+            
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                
+                // Bounce with flash effect
+                if (this.x < 0 || this.x > pressureCanvas.width) {
+                    this.vx *= -1;
+                    this.flash = 10;
+                }
+                if (this.y < 0 || this.y > pressureCanvas.height) {
+                    this.vy *= -1;
+                    this.flash = 10;
+                }
+                
+                if (this.flash > 0) this.flash--;
+            }
+            
+            draw() {
+                pressureCtx.fillStyle = this.flash > 0 ? '#f472b6' : '#60a5fa';
+                pressureCtx.beginPath();
+                pressureCtx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                pressureCtx.fill();
+                
+                if (this.flash > 0) {
+                    pressureCtx.strokeStyle = '#f472b6';
+                    pressureCtx.lineWidth = 2;
+                    pressureCtx.stroke();
+                }
+            }
+        }
+
+        function initPressureSimulation() {
+            pressureParticles = [];
+            for (let i = 0; i < 40; i++) {
+                pressureParticles.push(new PressureParticle());
+            }
+        }
+
+        function animatePressure() {
+            pressureCtx.fillStyle = 'rgba(15, 23, 42, 0.2)';
+            pressureCtx.fillRect(0, 0, pressureCanvas.width, pressureCanvas.height);
+            
+            // Draw container
+            pressureCtx.strokeStyle = 'rgba(96, 165, 250, 0.3)';
+            pressureCtx.lineWidth = 2;
+            pressureCtx.strokeRect(0, 0, pressureCanvas.width, pressureCanvas.height);
+            
+            pressureParticles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            
+            pressureAnimationId = requestAnimationFrame(animatePressure);
+        }
+
+        function startPressureSimulation() {
+            if (!pressureAnimationId) {
+                initPressureSimulation();
+                animatePressure();
+            }
+        }
+
+        function stopPressureSimulation() {
+            if (pressureAnimationId) {
+                cancelAnimationFrame(pressureAnimationId);
+                pressureAnimationId = null;
+            }
+        }
+
+        // Container particles for Slide 2
+        function initContainerParticles() {
+            const container = document.getElementById('containerParticles');
+            if (!container) return;
+            
+            for (let i = 0; i < 15; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle w-3 h-3 bg-blue-400/60';
+                p.style.left = Math.random() * 80 + 10 + '%';
+                p.style.top = Math.random() * 80 + 10 + '%';
+                p.style.animation = `float ${3 + Math.random() * 4}s ease-in-out infinite`;
+                p.style.animationDelay = Math.random() * 2 + 's';
+                container.appendChild(p);
+            }
+        }
+        initContainerParticles();
+
+        // Initialize
+        updateSlides();
+    </script>
+</body>
+</html>
